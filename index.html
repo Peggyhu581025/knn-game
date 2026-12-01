@@ -938,47 +938,74 @@
       playTone(587.33, 0.16, "triangle", 0.09);
       setTimeout(() => playTone(880, 0.28, "triangle", 0.09), 150);
 
-      let sorted = [...HOUSES].sort((a, b) => b.score - a.score);
-      const champ = sorted[0];
-      const last = sorted[sorted.length - 1];
-      applyEndgameSkill(champ, last);
+      // 1. 初步結算（發動技能前的原始排名）
+      let initialSorted = [...HOUSES].sort((a, b) => b.score - a.score);
+      const initialLast = initialSorted[initialSorted.length - 1];
+      let venomNoticeHtml = "";
 
-      sorted = [...HOUSES].sort((a, b) => b.score - a.score);
+      // 2. 判斷倒數第一是否觸發石內卜毒液技能（蛇院 +45 分，其餘學院 -20 分）
+      if (LAST_PLACE_LINES[initialLast.id]?.skill === "snape_venom") {
+        HOUSES.forEach(h => {
+          if (h.id === 1) h.score += 45;
+          else h.score -= 20;
+        });
+        const snapeHouse = HOUSES.find(h => h.id === 1) || initialLast;
+        const snapeLast = LAST_PLACE_LINES[1];
+        venomNoticeHtml = `
+          <div class="speech-card" style="border-color:${snapeHouse.color};">
+            <div class="reaction-box" style="border-color:${snapeHouse.color};">
+              ${buildReactionMediaHtml(snapeLast)}
+            </div>
+            <div style="flex:1;">
+              <div style="color:${snapeHouse.color};font-weight:800;">⚠️ 突發插播！石內卜不甘墊底，發動【毒液反擊】🧪</div>
+              <div>${snapeLast.line}</div>
+              <div style="margin-top:4px;font-weight:700;">💥 效果：🐍蛇院 +45 分，其餘學院各 -20 分！</div>
+            </div>
+          </div>
+        `;
+      }
+
+      // 3. 計算技能逆轉後的最終排名
+      let finalSorted = [...HOUSES].sort((a, b) => b.score - a.score);
+      const champ = finalSorted[0];
+      const last = finalSorted[finalSorted.length - 1];
       const champLine = CHAMPION_LINES[champ.id];
       const lastLine = LAST_PLACE_LINES[last.id];
 
       overlayTitle.textContent = `🎉 結算揭曉（${reason}）`;
       overlayDesc.textContent = `成功分院 ${sortedCount} 人 ｜ 贏家與輸家感言及最終學院排名：`;
 
+      // 4. 組合結算畫面（毒液插播卡 + 最終贏家 + 最終輸家）
       endgameSpeeches.innerHTML = `
+        ${venomNoticeHtml}
         <div class="speech-card winner-card" style="border-color:${champ.color};">
           <div class="reaction-box" style="border-color:${champ.color};">
             ${buildReactionMediaHtml(champLine)}
           </div>
           <div style="flex:1;">
             <div style="color:${champ.color};font-weight:800;">🥇 贏家感言｜${champLine.speaker}（${champ.emoji}${champ.name}）</div>
-            <div style="margin-top:2px;">${champLine.line}</div>
+            <div>${champLine.line}</div>
           </div>
         </div>
-        <div class="speech-card loser-card" style="border-color:${last.color};">
+        <div class="speech-card" style="border-color:${last.color};">
           <div class="reaction-box" style="border-color:${last.color};">
             ${buildReactionMediaHtml(lastLine)}
           </div>
           <div style="flex:1;">
             <div style="color:${last.color};font-weight:800;">📉 輸家感言｜${lastLine.speaker}（${last.emoji}${last.name}）</div>
-            <div style="margin-top:2px;">${lastLine.line}</div>
+            <div>${lastLine.line}</div>
           </div>
         </div>
       `;
 
       const medals = ["🥇 1st", "🥈 2nd", "🥉 3rd", "4️⃣ 4th"];
-      finalRanking.innerHTML = sorted.map((h, idx) => `
-        <div class="rank-row" style="border-left:3px solid ${h.color};">
-          <div class="rank-left">
-            <span class="rank-pos">${medals[idx]}</span>
-            <span style="color:${h.color};">[${h.code}] ${h.emoji}${h.name}</span>
+      finalRanking.innerHTML = finalSorted.map((h, idx) => `
+        <div class="rank-row">
+          <div>
+            <span>${medals[idx]}</span>
+            <span>[${h.code}] ${h.emoji}${h.name}</span>
           </div>
-          <span class="rank-score" style="color:${h.color};">${h.score} 分</span>
+          <span>${h.score} 分</span>
         </div>
       `).join("");
 
