@@ -920,15 +920,7 @@
       applyGravity();
     }
 
-    function applyEndgameSkill(champ, last) {
-      const lastInfo = LAST_PLACE_LINES[last.id];
-      if (lastInfo.skill === "snape_venom") {
-        HOUSES.forEach(h => {
-          if (h.id === 1) h.score += 45;
-          else h.score -= 20;
-        });
-      }
-    }
+    let venomSkillTriggered = false;
 
     function triggerGameOver(reason = "分院大廳滿員！") {
       gameOver = true;
@@ -938,17 +930,20 @@
       playTone(587.33, 0.16, "triangle", 0.09);
       setTimeout(() => playTone(880, 0.28, "triangle", 0.09), 150);
 
-      // 1. 初步結算（發動技能前的原始排名）
-      let initialSorted = [...HOUSES].sort((a, b) => b.score - a.score);
+      // 1. 原始排名（發動技能前）
+      const initialSorted = [...HOUSES].sort((a, b) => b.score - a.score);
       const initialLast = initialSorted[initialSorted.length - 1];
       let venomNoticeHtml = "";
 
-      // 2. 判斷倒數第一是否觸發石內卜毒液技能（蛇院 +45 分，其餘學院 -20 分）
-      if (LAST_PLACE_LINES[initialLast.id]?.skill === "snape_venom") {
+      // 2. 僅當「原始倒數第一」擁有技能且「本局尚未觸發過」時，才發動一次性技能
+      if (!venomSkillTriggered && LAST_PLACE_LINES[initialLast.id]?.skill === "snape_venom") {
+        venomSkillTriggered = true;
+
         HOUSES.forEach(h => {
           if (h.id === 1) h.score += 45;
           else h.score -= 20;
         });
+
         const snapeHouse = HOUSES.find(h => h.id === 1) || initialLast;
         const snapeLast = LAST_PLACE_LINES[1];
         venomNoticeHtml = `
@@ -957,16 +952,16 @@
               ${buildReactionMediaHtml(snapeLast)}
             </div>
             <div style="flex:1;">
-              <div style="color:${snapeHouse.color};font-weight:800;">⚠️ 突發插播！石內卜不甘墊底，發動【毒液反擊】🧪</div>
+              <div style="color:${snapeHouse.color};font-weight:800;">⚠️ 突發插播！石內卜發動一次性技能【毒液逆轉】🧪</div>
               <div>${snapeLast.line}</div>
-              <div style="margin-top:4px;font-weight:700;">💥 效果：🐍蛇院 +45 分，其餘學院各 -20 分！</div>
+              <div style="margin-top:4px;font-weight:700;">💥 效果：🐍蛇院 +45 分，其餘學院各 -20 分（本局僅觸發一次）</div>
             </div>
           </div>
         `;
       }
 
-      // 3. 計算技能逆轉後的最終排名
-      let finalSorted = [...HOUSES].sort((a, b) => b.score - a.score);
+      // 3. 技能結算後的最終排名（即使發動後仍為倒一，也不會再次觸發）
+      const finalSorted = [...HOUSES].sort((a, b) => b.score - a.score);
       const champ = finalSorted[0];
       const last = finalSorted[finalSorted.length - 1];
       const champLine = CHAMPION_LINES[champ.id];
@@ -975,7 +970,6 @@
       overlayTitle.textContent = `🎉 結算揭曉（${reason}）`;
       overlayDesc.textContent = `成功分院 ${sortedCount} 人 ｜ 贏家與輸家感言及最終學院排名：`;
 
-      // 4. 組合結算畫面（毒液插播卡 + 最終贏家 + 最終輸家）
       endgameSpeeches.innerHTML = `
         ${venomNoticeHtml}
         <div class="speech-card winner-card" style="border-color:${champ.color};">
@@ -1475,8 +1469,9 @@
       }
 
       HOUSES.forEach(h => (h.score = 0));
+      
       hp = 3; mp = 100; sortedCount = 0; consecutiveCorrect = 0;
-      featherUsed = false; timeStopTimer = 0;
+      featherUsed = false; timeStopTimer = 0; venomSkillTriggered = false;
       items = { potion: 1, charm: 1, timeStop: 1 };
       document.getElementById("featherStatus").textContent = "🪶 鳳凰羽毛：未觸發";
 
