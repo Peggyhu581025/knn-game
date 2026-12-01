@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>霍格華茲 KNN 分院盃｜特質適性・學院排名・音樂挑戰</title>
+  <title>霍格華茲 KNN 分院盃｜生存挑戰與魔法大決戰</title>
   <style>
     :root {
       --bg: #090c17;
@@ -12,6 +12,8 @@
       --text: #f4f6ff;
       --muted: #9aa5c8;
       --gold: #f5c451;
+      --red: #ff595e;
+      --green: #2ec4b6;
     }
     * { box-sizing: border-box; user-select: none; }
     body {
@@ -23,11 +25,11 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      padding: 14px;
+      padding: 12px;
     }
     .game-wrap {
       display: flex;
-      gap: 18px;
+      gap: 16px;
       align-items: flex-start;
       flex-wrap: wrap;
       justify-content: center;
@@ -46,141 +48,182 @@
       background: #080c17;
     }
     .side-panel {
-      width: 355px;
+      width: 360px;
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 15px;
       display: flex;
       flex-direction: column;
-      gap: 11px;
+      gap: 10px;
       box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
     }
-    h1 { margin: 0; font-size: 1.18rem; color: var(--gold); }
-    .subtitle { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
-
+    h1 { margin: 0; font-size: 1.15rem; color: var(--gold); }
+    .subtitle { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
+    /* 頂部狀態 Bar：生命、魔力與難度階段 */
+    .status-bar-box {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .status-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+    }
+    .hp-hearts { font-size: 1.1rem; letter-spacing: 2px; }
+    .bar-bg {
+      width: 100%;
+      height: 10px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 5px;
+      overflow: hidden;
+    }
+    .mp-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #3a86ff, #00f5d4);
+      transition: width 0.2s ease;
+    }
+    .stage-badge {
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      background: rgba(245, 196, 81, 0.15);
+      color: var(--gold);
+      border: 1px solid var(--gold);
+    }
+    /* 容量警告 Banner */
+    .alert-banner {
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: bold;
+      text-align: center;
+      display: none;
+    }
+    .alert-yellow { background: rgba(255, 190, 11, 0.25); color: #ffbe0b; border: 1px solid #ffbe0b; display: block; }
+    .alert-red { background: rgba(255, 89, 94, 0.3); color: #ff595e; border: 1px solid #ff595e; display: block; }
+    /* 道具背包區 */
+    .item-bag {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .item-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px;
+      color: var(--text);
+      font-size: 0.73rem;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      transition: 0.15s;
+    }
+    .item-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .item-btn:not(:disabled):hover { background: rgba(255, 255, 255, 0.12); }
     .student-card {
       background: rgba(255, 255, 255, 0.04);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 10px 12px;
+      padding: 9px 11px;
     }
     .student-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       color: var(--muted);
-      margin-bottom: 6px;
+      margin-bottom: 5px;
     }
     .trait-tag {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      font-size: 0.98rem;
+      font-size: 0.92rem;
       font-weight: 800;
-      padding: 4px 10px;
+      padding: 3px 8px;
       border-radius: 8px;
       border: 2px solid currentColor;
       background: rgba(0, 0, 0, 0.28);
     }
-    .trait-sub {
-      margin-top: 6px;
-      font-size: 0.79rem;
-      line-height: 1.45;
-      color: #e4e9ff;
-    }
-    .vote-bar {
-      margin-top: 5px;
-      font-size: 0.74rem;
-      color: var(--gold);
-    }
-
+    .trait-sub { margin-top: 5px; font-size: 0.77rem; color: #e4e9ff; }
+    .vote-bar { margin-top: 4px; font-size: 0.73rem; color: var(--gold); }
     .ranking-box {
       background: rgba(255, 255, 255, 0.03);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 9px 11px;
+      padding: 8px 10px;
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 4px;
     }
     .rank-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 5px 8px;
+      padding: 4px 7px;
       border-radius: 8px;
       background: rgba(255, 255, 255, 0.04);
-      font-size: 0.84rem;
+      font-size: 0.82rem;
     }
-    .rank-left { display: flex; align-items: center; gap: 7px; font-weight: 700; }
-    .rank-pos { width: 28px; color: var(--gold); font-size: 0.8rem; }
+    .rank-left { display: flex; align-items: center; gap: 6px; font-weight: 700; }
+    .rank-pos { width: 26px; color: var(--gold); font-size: 0.78rem; }
     .rank-score { font-weight: 800; font-variant-numeric: tabular-nums; }
-
-    .k-selector { display: flex; gap: 8px; }
+    .k-selector { display: flex; gap: 6px; }
     .k-btn {
       flex: 1;
-      padding: 7px 0;
-      border-radius: 10px;
+      padding: 6px 0;
+      border-radius: 8px;
       border: 1px solid var(--border);
       background: rgba(255, 255, 255, 0.05);
       color: var(--text);
       font-weight: 700;
       cursor: pointer;
     }
-    .k-btn.active {
-      background: var(--gold);
-      color: #161822;
-      border-color: var(--gold);
-    }
-
+    .k-btn.active { background: var(--gold); color: #161822; border-color: var(--gold); }
     .music-box {
       background: rgba(255, 255, 255, 0.03);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 9px 11px;
+      padding: 8px 10px;
       display: flex;
       flex-direction: column;
-      gap: 7px;
-    }
-    .music-row {
-      display: flex;
       gap: 6px;
-      align-items: center;
     }
+    .music-row { display: flex; gap: 6px; align-items: center; }
     select, input[type="range"] {
       background: #1b223c;
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 5px 7px;
-      font-size: 0.78rem;
+      border-radius: 6px;
+      padding: 4px 6px;
+      font-size: 0.76rem;
     }
     select { flex: 1; }
-    input[type="range"] { width: 76px; }
-
-    .meta-row {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
+    input[type="range"] { width: 70px; }
+    .meta-row { display: flex; justify-content: space-between; font-size: 0.76rem; color: var(--muted); }
     .controls-hint {
-      font-size: 0.75rem;
-      line-height: 1.5;
+      font-size: 0.73rem;
+      line-height: 1.45;
       color: var(--muted);
       background: rgba(255, 255, 255, 0.03);
-      border-radius: 10px;
-      padding: 8px 10px;
+      border-radius: 8px;
+      padding: 7px 9px;
     }
-    .btn-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
+    .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
     button.primary {
-      padding: 10px;
+      padding: 9px;
       border: none;
       border-radius: 10px;
       background: linear-gradient(135deg, #f5c451, #e59a2d);
@@ -189,71 +232,176 @@
       cursor: pointer;
     }
     button.secondary {
-      padding: 8px 10px;
+      padding: 7px 9px;
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 8px;
       background: rgba(255, 255, 255, 0.06);
       color: var(--text);
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       cursor: pointer;
     }
-    button.secondary:hover { background: rgba(255, 255, 255, 0.12); }
-
     .overlay {
       position: absolute;
       inset: 12px;
-      background: rgba(8, 12, 24, 0.94);
+      background: rgba(8, 12, 24, 0.92);
       border-radius: 10px;
       display: flex;
       flex-direction: column;
-      justify-content: center;
+      justify-content: flex-start;
       align-items: center;
       text-align: center;
-      padding: 20px;
+      padding: 18px 16px;
       gap: 10px;
       overflow-y: auto;
+      z-index: 10;
     }
     .overlay.hidden { display: none; }
+    /* 全螢幕彩炮畫布 */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 99;
+      background: transparent;
+    }
     .speech-card {
       width: 100%;
-      max-width: 340px;
+      max-width: 356px;
       text-align: left;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 12px;
+      padding: 9px 10px;
+      font-size: 0.77rem;
+      line-height: 1.42;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .speech-card.winner-card {
+      box-shadow: 0 0 18px rgba(245, 196, 81, 0.25);
+      animation: winPop 0.6s ease;
+    }
+    .speech-card.loser-card {
+      animation: loseShake 0.55s ease;
+    }
+    .reaction-box {
+      width: 66px;
+      height: 66px;
+      min-width: 66px;
       border-radius: 10px;
-      padding: 9px 11px;
-      font-size: 0.8rem;
-      line-height: 1.45;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+    .reaction-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .action-emoji {
+      font-size: 2rem;
+      display: inline-block;
+    }
+    .anim-celebrate {
+      animation: bounceWin 1.1s infinite ease-in-out;
+    }
+    .anim-sad {
+      animation: droopSad 1.6s infinite ease-in-out;
+    }
+    .anim-venom {
+      animation: venomPulse 0.7s infinite alternate ease-in-out;
+    }
+    @keyframes winPop {
+      0% { transform: scale(0.92); }
+      60% { transform: scale(1.03); }
+      100% { transform: scale(1); }
+    }
+    @keyframes loseShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+    @keyframes bounceWin {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-6px) scale(1.12); }
+    }
+    @keyframes droopSad {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(4px) rotate(-6deg); }
+    }
+    @keyframes venomPulse {
+      0% { transform: scale(1) rotate(-4deg); }
+      100% { transform: scale(1.15) rotate(5deg); }
     }
   </style>
 </head>
 <body>
+  <canvas id="confettiCanvas"></canvas>
+
   <div class="game-wrap">
     <div class="board-box">
       <canvas id="gameCanvas" width="420" height="600"></canvas>
       <div id="overlay" class="overlay">
-        <h2 id="overlayTitle" style="margin:0;color:var(--gold);">🏆 霍格華茲 KNN 分院盃</h2>
-        <p id="overlayDesc" style="margin:0;color:var(--muted);max-width:320px;line-height:1.5;font-size:0.84rem;">
-          • 標籤前綴 <b>[S][V][B][H]</b> 與顏色代表「針對哪個學院」（正負向同色）<br/>
-          • 單獨遇到 👾 異常值時，會被帶往相反陣營而扣分<br/>
-          • 每 3 位新生會補入一批老生，保持鄰居熱度！<br/>• 將兩首 MP3 與 HTML 放在同一資料夾，即可直接選曲播放；也可自行上傳音樂。
+        <h2 id="overlayTitle" style="margin:0;color:var(--gold);">🏆 霍格華茲 KNN 生存挑戰</h2>
+        <p id="overlayDesc" style="margin:0;color:var(--muted);max-width:320px;line-height:1.5;font-size:0.83rem;">
+          ❤️ 生命值 3 顆 ｜ 🔮 魔力值 100 點持續自然消耗<br/>
+          • 錯分或逾時：<b>扣 1 ❤️ 且耗魔</b> ｜ 連對 5 次：<b>補魔 🔮</b><br/>
+          • 棋盤 Occupancy 達 70% / 85% 發出危險警報！<br/>
+          • 善用<b>鳳凰羽毛 🪶、魔力藥水 🧪、清除咒 🧹、時間暫停 ⏱️</b> 逆轉局勢！
         </p>
-        <div id="endgameSpeeches" style="width:100%;max-width:340px;display:flex;flex-direction:column;gap:7px;"></div>
-        <div id="finalRanking" style="width:100%;max-width:340px;display:flex;flex-direction:column;gap:5px;"></div>
+        <div id="endgameSpeeches" style="width:100%;max-width:356px;display:flex;flex-direction:column;gap:8px;"></div>
+        <div id="finalRanking" style="width:100%;max-width:356px;display:flex;flex-direction:column;gap:4px;"></div>
         <button id="startBtn" class="primary" style="max-width:220px;">開始分院盃挑戰</button>
       </div>
     </div>
 
     <div class="side-panel">
       <div>
-        <h1>🎩 霍格華茲 KNN 分院盃</h1>
-        <div class="subtitle">四學院特質適性・鄰居投票・老生增援・暫停與音軌</div>
+        <h1>🎩 霍格華茲 KNN 學院盃</h1>
+        <div class="subtitle">資源管理 × 階段難度 × 救援道具逆轉</div>
       </div>
 
-      <!-- 當前新生特質與 KNN 投票資訊 -->
+      <!-- 生存資源 HUD Bar -->
+      <div class="status-bar-box">
+        <div class="status-row">
+          <span>❤️ 生命值</span>
+          <span id="hpDisplay" class="hp-hearts">❤️❤️❤️</span>
+        </div>
+        <div class="status-row">
+          <span>🔮 魔力值 (<span id="mpNum">100</span>/100)</span>
+          <span id="stageBadge" class="stage-badge">新手期 (0人)</span>
+        </div>
+        <div class="bar-bg">
+          <div id="mpBarFill" class="mp-bar-fill"></div>
+        </div>
+        <div id="alertBanner" class="alert-banner"></div>
+      </div>
+
+      <!-- 救援道具區 -->
+      <div>
+        <div class="meta-row" style="margin-bottom:4px;">
+          <span>🎒 救援魔法道具 (點擊或按 7-9 鍵)</span>
+          <span id="featherStatus">🪶 鳳凰羽毛：未觸發</span>
+        </div>
+        <div class="item-bag">
+          <button id="btnPotion" class="item-btn">🧪 魔力藥水<br/>(+20 MP)</button>
+          <button id="btnCharm" class="item-btn">🧹 清除咒<br/>(清障礙)</button>
+          <button id="btnTimeStop" class="item-btn">⏱️ 時間暫停<br/>(凍結 5s)</button>
+        </div>
+      </div>
+
+      <!-- 當前新生特質卡 -->
       <div class="student-card">
         <div class="student-top">
-          <span>當前新生特質卡</span>
+          <span>當前新生特質</span>
           <span id="predLabel">預測：—</span>
         </div>
         <div id="traitBadge" class="trait-tag">[B] 聰明</div>
@@ -263,18 +411,18 @@
 
       <!-- 四大學院即時積分排行 -->
       <div>
-        <div class="meta-row" style="margin-bottom:5px;">
+        <div class="meta-row" style="margin-bottom:4px;">
           <span>🏆 四大學院即時學院分</span>
-          <span id="levelLabel">速度 Lv.1</span>
+          <span id="timerDisplay">倒數: --s</span>
         </div>
         <div id="rankingBox" class="ranking-box"></div>
       </div>
 
       <!-- K 值切換 -->
       <div>
-        <div class="meta-row" style="margin-bottom:5px;">
+        <div class="meta-row" style="margin-bottom:4px;">
           <span>切換鄰居數 K（鍵盤 1 / 3 / 5）</span>
-          <span id="turnLabel">新生 0｜每3人補老生</span>
+          <span id="turnLabel">成功分院 0 人</span>
         </div>
         <div class="k-selector">
           <button class="k-btn" data-k="1">K = 1</button>
@@ -283,7 +431,7 @@
         </div>
       </div>
 
-      <!-- 音樂與音效控制（預留可自行放入的曲目槽位） -->
+      <!-- 音樂控制區 -->
       <div class="music-box">
         <div class="meta-row">
           <span>🎵 背景音樂 / 校歌槽位</span>
@@ -291,22 +439,19 @@
         </div>
         <div class="music-row">
           <select id="trackSelect" aria-label="選擇背景音樂"></select>
-          <button id="bgmToggleBtn" class="secondary" style="padding:5px 9px;">播放</button>
-        </div>
-        <div class="music-row">
-          <input id="musicFileInput" type="file" accept="audio/*" style="width:100%;font-size:0.72rem;color:var(--muted);" aria-label="選擇自己的音樂檔" />
+          <button id="bgmToggleBtn" class="secondary" style="padding:4px 8px;">播放</button>
         </div>
         <div class="music-row" style="justify-content:space-between;">
-          <span style="font-size:0.74rem;color:var(--muted);">音量</span>
+          <span style="font-size:0.72rem;color:var(--muted);">音量</span>
           <input id="volumeSlider" type="range" min="0" max="1" step="0.05" value="0.4" />
-          <button id="sfxToggleBtn" class="secondary" style="padding:4px 8px;font-size:0.74rem;">音效：開</button>
+          <button id="sfxToggleBtn" class="secondary" style="padding:3px 7px;font-size:0.72rem;">音效：開</button>
         </div>
       </div>
 
       <div class="controls-hint">
-        • <code>←</code> <code>→</code> 移動 ｜ <code>↓</code> / <code>空白鍵</code> 加速落地 ｜ <code>P</code> 暫停<br />
-        • <b>同色規則</b>：<code>[S]</code>獅院、<code>[V]</code>蛇院、<code>[B]</code>鷹院、<code>[H]</code>獾院正負向皆用同色<br />
-        • <b>異常值干擾</b>：新生單獨跟 👾 一起時會被帶向相反學院並扣分
+        • <code>←</code> <code>→</code> 移動 ｜ <code>↓</code> / <code>Space</code> 落實 ｜ <code>P</code> 暫停<br />
+        • <b>道具快捷鍵</b>：<code>7</code> 藥水 ｜ <code>8</code> 清除咒 ｜ <code>9</code> 時間暫停<br />
+        • <b>過熱機制</b>：同行連放 2 次會過熱鎖定 1 回合
       </div>
 
       <div class="btn-grid">
@@ -317,7 +462,6 @@
   </div>
 
   <script>
-    // 將以下兩個 MP3 檔與本 HTML 放在同一資料夾，檔名請完全一致。
     const BGM_TRACKS = [
       { title: "🎩 分院帽唱歌（MP3）", type: "file", src: "sorting_hat.mp3" },
       { title: "🏰 霍格華茲校歌（MP3）", type: "file", src: "hogwarts_song.mp3" },
@@ -331,7 +475,6 @@
     const ROWS = 10;
     const CELL = 60;
 
-    // 4 學院設定：S=獅院, V=蛇院, B=鷹院, H=獾院
     const HOUSES = [
       { id: 0, code: "S", name: "獅院", emoji: "🔥", color: "#ff595e", opposite: 1, score: 0 },
       { id: 1, code: "V", name: "蛇院", emoji: "🐍", color: "#2ec4b6", opposite: 0, score: 0 },
@@ -339,7 +482,6 @@
       { id: 3, code: "H", name: "獾院", emoji: "🦡", color: "#ffca3a", opposite: 2, score: 0 }
     ];
 
-    // 正向與負向特質皆使用所屬學院的同色系與相同前綴
     const TRAITS = [
       { code: "S", label: "[S] 勇敢", type: "buff", targetHouse: 0, desc: "正面適性：進 [S] 獅院得分翻倍（+30）！" },
       { code: "S", label: "[S] 懦弱", type: "debuff", targetHouse: 0, desc: "負面衝突：進 [S] 獅院被嫌棄（-25 分）！" },
@@ -351,47 +493,111 @@
       { code: "H", label: "[H] 背叛", type: "debuff", targetHouse: 3, desc: "負面衝突：進 [H] 獾院破壞團結（-25 分）！" }
     ];
 
-    // 結算角色演出（第一名與最後一名）
+    // 可填入自己的 .gif 網址或同資料夾檔名（如 "win_lion.gif"）；留空則自動播放動態表情演出
     const CHAMPION_LINES = {
-      0: { speaker: "麥米奈娃", line: "（貓貓高傲抬頭，露出一抹矜持微笑）很好，獅院的勇氣與紀律再次證明了實力。" },
-      1: { speaker: "賽佛勒斯·石內卜", line: "（一臉得意，彷彿一切都在意料之中）理所當然。其他學院還需要多加學習。" },
-      2: { speaker: "孚立維", line: "（興奮地跳上書堆揮舞魔杖）太精采了！敏銳的觀察與邏輯讓鷹院奪得桂冠！" },
-      3: { speaker: "芽菜", line: "（笑咪咪拍拍圍裙）踏實努力與互助合作，獾院今天也閃閃發光呢！" }
+      0: {
+        speaker: "麥米奈娃",
+        line: "（露出一抹矜持微笑）Well done. The courage and discipline of Gryffindor have proven their worth once again.(很好，獅院的勇氣與紀律再次證明了實力。)",
+        actionEmoji: "😼",
+        animClass: "anim-celebrate",
+        gif: "MW.jpeg"
+      },
+      1: {
+        speaker: "賽佛勒斯·石內卜",
+        line: "（一臉得意，彷彿一切都在意料之中）理所當然,This is inevitable.a bunch of trolls with brains stuffed with gillyweed.(一群腦子塞滿魚鰓草的巨怪)" ,
+        actionEmoji: "😏",
+        animClass: "anim-celebrate",
+        gif: "SW.jpeg"
+      },
+      2: {
+        speaker: "孚立維",
+        line: "（興奮地揮舞魔杖）Brilliant! Keen observation and logic win the crown for Ravenclaw!(太精采了！敏銳的觀察與邏輯讓鷹院奪得桂冠！)",
+        actionEmoji: "🪄",
+        animClass: "anim-celebrate",
+        gif: "FW.jpeg"
+      },
+      3: {
+        speaker: "芽菜",
+        line: "（笑咪咪拍拍圍裙）Through hard work and teamwork, Hufflepuff is shining bright today as well!(踏實努力與互助合作，獾院今天也閃閃發光呢！)",
+        actionEmoji: "🌻",
+        animClass: "anim-celebrate",
+        gif: "YW.jpeg"
+      }
     };
 
     const LAST_PLACE_LINES = {
-      0: { speaker: "麥米奈娃", line: "（眉頭緊鎖，輕敲桌面）衝動可不能當作策略，獅院下次必須更冷靜。" },
-      1: { speaker: "賽佛勒斯·石內卜", line: "（一臉陰沉，觸發隱藏技能>>瘋狂吐毒液）其他學院全扣分，蛇院加加加！", skill: "snape_venom" },
-      2: { speaker: "孚立維", line: "（摸著小鬍子嘆氣）哎呀，這回的推理似乎差了一點點，我們重整旗鼓！" },
-      3: { speaker: "芽菜", line: "（溫柔地遞上餅乾）沒關係，下次我們再一起把分數追回來！" }
+      0: {
+        speaker: "麥米奈娃",
+        line: "（眉頭緊鎖）衝動可不能當作策略，獅院下次必須更冷靜。",
+        actionEmoji: "😾",
+        animClass: "anim-sad",
+        gif: "ML.jpeg"
+      },
+      1: {
+        speaker: "賽佛勒斯·石內卜",
+        line: "（一臉陰沉，觸發隱藏技能>>瘋狂吐毒液）其他學院全扣分，蛇院加加加！",
+        actionEmoji: "🧪",
+        animClass: "anim-venom",
+        skill: "snape_venom",
+        gif: "SL.jpeg"
+      },
+      2: {
+        speaker: "孚立維",
+        line: "（嘆氣）哎呀，這回的推理似乎差了一點點，我們重整旗鼓！",
+        actionEmoji: "😵‍💫",
+        animClass: "anim-sad",
+        gif: "FL.jpeg"
+      },
+      3: {
+        speaker: "芽菜",
+        line: "（溫柔地托著餅乾）沒關係，下次我們再一起把分數追回來！",
+        actionEmoji: "🍪",
+        animClass: "anim-sad",
+        gif: "YL.jpeg"
+      }
     };
 
+    // 核心生存與狀態變數
     let grid = [];
     let active = null;
     let kValue = 3;
-    let studentCount = 0;
+    let hp = 3;
+    let mp = 100;
+    let sortedCount = 0;
+    let consecutiveCorrect = 0;
+    let featherUsed = false;
+    let timeStopTimer = 0;
+    let studentTimeLeft = 10;
+
+    // 背包道具數量
+    let items = { potion: 1, charm: 1, timeStop: 1 };
+
     let gameOver = false;
     let paused = true;
     let lastTime = 0;
     let dropTimer = 0;
+    let mpDrainTimer = 0;
     let particles = [];
     let floatingTexts = [];
+
     let lastPlacedCol = -1;
     let sameColStreak = 0;
     let lockedCol = -1;
 
-    // 音訊系統
-    let ytPlayer = null;
-    let ytReady = false;
+    // 彩炮紙花狀態
+    const confettiCanvas = document.getElementById("confettiCanvas");
+    const cCtx = confettiCanvas.getContext("2d");
+    let confettiPieces = [];
+    let confettiAnimId = null;
+
+    // 音訊控制
     const audioEl = new Audio();
     audioEl.loop = true;
-    let uploadedAudioUrl = null;
     let audioCtx = null;
     let sfxEnabled = true;
     let isPlayingBgm = false;
     let synthTimer = null;
     let synthStep = 0;
-    let currentMusicType = "synth";
 
     const overlay = document.getElementById("overlay");
     const overlayTitle = document.getElementById("overlayTitle");
@@ -410,6 +616,106 @@
       trackSelect.appendChild(option);
     });
 
+    function resizeConfettiCanvas() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeConfettiCanvas);
+    resizeConfettiCanvas();
+
+    function stopConfetti() {
+      confettiPieces = [];
+      if (confettiAnimId) {
+        cancelAnimationFrame(confettiAnimId);
+        confettiAnimId = null;
+      }
+      cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+    }
+
+    function launchConfetti() {
+      stopConfetti();
+      const colors = ["#f5c451", "#ff595e", "#2ec4b6", "#4ea8de", "#ffca3a", "#f15bb5", "#00f5d4"];
+      const w = confettiCanvas.width;
+      const h = confettiCanvas.height;
+
+      // 左右兩側彩炮各噴出 75 片紙花
+      for (let i = 0; i < 150; i++) {
+        const fromLeft = i % 2 === 0;
+        const startX = fromLeft ? 20 : w - 20;
+        const startY = h * 0.72;
+        const angle = fromLeft
+          ? (-Math.PI / 2) + (Math.random() * 0.75 - 0.15)
+          : (-Math.PI / 2) - (Math.random() * 0.75 - 0.15);
+        const speed = 9 + Math.random() * 11;
+
+        confettiPieces.push({
+          x: startX,
+          y: startY,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          w: 7 + Math.random() * 7,
+          h: 4 + Math.random() * 5,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.25,
+          gravity: 0.24 + Math.random() * 0.08,
+          drag: 0.985,
+          life: 220 + Math.floor(Math.random() * 70)
+        });
+      }
+
+      function renderConfetti() {
+        cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        confettiPieces = confettiPieces.filter(p => p.life > 0 && p.y < confettiCanvas.height + 30);
+
+        for (const p of confettiPieces) {
+          p.vx *= p.drag;
+          p.vy = p.vy * p.drag + p.gravity;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vRot;
+          p.life--;
+
+          cCtx.save();
+          cCtx.translate(p.x, p.y);
+          cCtx.rotate(p.rot);
+          cCtx.globalAlpha = Math.min(1, p.life / 45);
+          cCtx.fillStyle = p.color;
+          cCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          cCtx.restore();
+        }
+
+        if (confettiPieces.length > 0) {
+          confettiAnimId = requestAnimationFrame(renderConfetti);
+        } else {
+          confettiAnimId = null;
+        }
+      }
+
+      confettiAnimId = requestAnimationFrame(renderConfetti);
+    }
+
+    function buildReactionMediaHtml(info) {
+      const fallbackHtml = `<span class="action-emoji ${info.animClass || ""}">${info.actionEmoji || "✨"}</span>`;
+      if (info.gif && info.gif.trim() !== "") {
+        return `
+          <img src="${info.gif.trim()}" alt="${info.speaker}動作"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';" />
+          <span class="action-emoji ${info.animClass || ""}" style="display:none;">${info.actionEmoji || "✨"}</span>
+        `;
+      }
+      return fallbackHtml;
+    }
+
+    // 難度階段算子
+    function getDifficultyConfig() {
+      if (sortedCount >= 80) return { stageName: "極限", dropInterval: 420, timeout: 5, mpDrainRate: 1.2, obstacleRate: 0.35 };
+      if (sortedCount >= 50) return { stageName: "困難", dropInterval: 550, timeout: 6.5, mpDrainRate: 1.5, obstacleRate: 0.28 };
+      if (sortedCount >= 25) return { stageName: "中級", dropInterval: 720, timeout: 8, mpDrainRate: 2.0, obstacleRate: 0.22 };
+      if (sortedCount >= 10) return { stageName: "初級", dropInterval: 900, timeout: 10, mpDrainRate: 2.5, obstacleRate: 0.16 };
+      return { stageName: "新手期", dropInterval: 1100, timeout: 12, mpDrainRate: 3.0, obstacleRate: 0.10 };
+    }
+
     function ensureAudioCtx() {
       if (!audioCtx) {
         const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -424,12 +730,14 @@
       if (!audioCtx) return;
       const vol = Number(volumeSlider.value);
       if (vol <= 0) return;
+
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
       osc.type = type;
       osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
       gain.gain.setValueAtTime(gainVal * vol, audioCtx.currentTime);
       gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+
       osc.connect(gain);
       gain.connect(audioCtx.destination);
       osc.start();
@@ -440,12 +748,7 @@
       stopSynthBgm();
       ensureAudioCtx();
       if (!audioCtx) return;
-      const scales = [
-        [261.63, 329.63, 392.00, 523.25, 392.00, 349.23],
-        [293.66, 369.99, 440.00, 587.33, 440.00, 392.00],
-        [220.00, 261.63, 329.63, 392.00, 329.63, 293.66]
-      ];
-      const notes = scales[trackIndex % scales.length];
+      const notes = [261.63, 329.63, 392.00, 523.25, 392.00, 349.23];
       synthStep = 0;
       synthTimer = setInterval(() => {
         if (!isPlayingBgm || paused || gameOver || !audioCtx) return;
@@ -474,28 +777,20 @@
     function pauseMusic() {
       stopSynthBgm();
       audioEl.pause();
-      if (ytReady && ytPlayer) ytPlayer.pauseVideo();
     }
 
     function playMusic() {
       if (!isPlayingBgm || paused || gameOver) return;
       const selected = BGM_TRACKS[Number(trackSelect.value)] || BGM_TRACKS[0];
-      if (uploadedAudioUrl) {
-        currentMusicType = "file";
-        audioEl.volume = Number(volumeSlider.value);
-        audioEl.play().then(() => audioStatus.textContent = "播放自選音樂")
-          .catch(() => audioStatus.textContent = "播放失敗：請確認音檔格式及檔案位置");
-      } else if (selected.type === "file") {
-        currentMusicType = "file";
+      if (selected.type === "file") {
         if (!audioEl.src || !audioEl.src.endsWith("/" + selected.src)) {
           audioEl.src = new URL(selected.src, document.baseURI).href;
           audioEl.load();
         }
         audioEl.volume = Number(volumeSlider.value);
         audioEl.play().then(() => audioStatus.textContent = "播放中：" + selected.title)
-          .catch(() => audioStatus.textContent = "找不到音檔或無法播放：" + selected.src);
+          .catch(() => audioStatus.textContent = "找不到音檔或無法播放");
       } else {
-        currentMusicType = "synth";
         startSynthBgm(Number(trackSelect.value));
         audioStatus.textContent = "內建魔法旋律播放中";
       }
@@ -503,20 +798,14 @@
     }
 
     function applyTrackSelection() {
-      if (uploadedAudioUrl) {
-        URL.revokeObjectURL(uploadedAudioUrl);
-        uploadedAudioUrl = null;
-      }
       audioEl.pause();
       stopSynthBgm();
       const selected = BGM_TRACKS[Number(trackSelect.value)] || BGM_TRACKS[0];
       if (selected.type === "file") {
-        currentMusicType = "file";
         audioEl.src = new URL(selected.src, document.baseURI).href;
         audioEl.load();
         audioStatus.textContent = "已選擇：" + selected.src;
       } else {
-        currentMusicType = "synth";
         audioStatus.textContent = "內建旋律已就緒";
       }
       if (isPlayingBgm && !paused && !gameOver) playMusic();
@@ -536,53 +825,31 @@
       });
       volumeSlider.addEventListener("input", () => {
         audioEl.volume = Number(volumeSlider.value);
-        if (ytReady && ytPlayer) ytPlayer.setVolume(Number(volumeSlider.value) * 100);
-      });
-      document.getElementById("musicFileInput").addEventListener("change", event => {
-        const file = event.target.files && event.target.files[0];
-        if (!file) return;
-        if (uploadedAudioUrl) URL.revokeObjectURL(uploadedAudioUrl);
-        uploadedAudioUrl = URL.createObjectURL(file);
-        audioEl.src = uploadedAudioUrl;
-        audioEl.load();
-        trackSelect.value = "0";
-        stopSynthBgm();
-        if (ytReady && ytPlayer) ytPlayer.pauseVideo();
-        isPlayingBgm = true;
-        if (!paused && !gameOver) playMusic();
-        else {
-          audioStatus.textContent = `已載入：${file.name}（開始遊戲後播放）`;
-          bgmToggleBtn.textContent = "播放音樂";
-        }
       });
       document.getElementById("sfxToggleBtn").addEventListener("click", event => {
         sfxEnabled = !sfxEnabled;
         event.currentTarget.textContent = sfxEnabled ? "音效：開" : "音效：關";
       });
-      audioEl.addEventListener("error", () => audioStatus.textContent = "音樂檔無法播放，請換 MP3/WAV 檔");
     }
-
 
     function initGrid() {
       grid = Array.from({ length: ROWS }, () => Array(COLS).fill(null));
-      spawnSeniorWave(16);
+      spawnSeniorWave(14);
     }
 
-    // 每 3 個新生加一批老生，避免場地太空
     function spawnSeniorWave(count = 6) {
       const emptySlots = [];
-      for (let r = 2; r < ROWS; r++) {
+      for (let r = 3; r < ROWS; r++) {
         for (let c = 0; c < COLS; c++) {
           if (grid[r][c] === null) emptySlots.push([r, c]);
         }
       }
-      // 優先從下方往上填，並讓方塊自然往下沉
       emptySlots.sort((a, b) => b[0] - a[0]);
       const placed = Math.min(count, emptySlots.length);
       for (let i = 0; i < placed; i++) {
         const [r, c] = emptySlots[i];
-        const house = (c + r + studentCount) % 4;
-        const outlier = Math.random() < 0.22;
+        const house = (c + r + sortedCount) % 4;
+        const outlier = Math.random() < getDifficultyConfig().obstacleRate;
         grid[r][c] = { house, outlier };
       }
       applyGravity();
@@ -604,9 +871,11 @@
     function spawnNewStudent() {
       const startCol = findAvailableStartCol();
       if (startCol === -1) {
-        triggerGameOver();
+        triggerOccupancyOverload();
         return;
       }
+      const config = getDifficultyConfig();
+      studentTimeLeft = config.timeout;
       active = {
         col: startCol,
         yRow: 0,
@@ -615,48 +884,90 @@
       updateHUD();
     }
 
+    // 傷害與鳳凰羽毛復活判定
+    function takeDamage(amount = 1, reason = "") {
+      hp -= amount;
+      playTone(180, 0.3, "sawtooth", 0.09);
+      addFloatingText(canvas.width / 2, 90, `⚠️ ${reason} ❤️ -${amount}`, "#ff595e");
+
+      if (hp <= 0) {
+        if (!featherUsed) {
+          featherUsed = true;
+          hp = 1;
+          playTone(880, 0.4, "sine", 0.1);
+          addFloatingText(canvas.width / 2, 120, "🪶 鳳凰羽毛發動！生命恢復 1 心", "#ffd166");
+          document.getElementById("featherStatus").textContent = "🪶 鳳凰羽毛：已發動";
+        } else {
+          triggerGameOver("生命值歸零！");
+        }
+      }
+      updateHUD();
+    }
+
+    function consumeMana(amount = 5) {
+      mp = Math.max(0, mp - amount);
+      if (mp <= 0) {
+        triggerGameOver("魔力耗盡，分院帽失去力量！");
+      }
+      updateHUD();
+    }
+
+    function triggerOccupancyOverload() {
+      takeDamage(1, "棋盤完全滿格超載！");
+      for (let r = 0; r < 2; r++) {
+        for (let c = 0; c < COLS; c++) grid[r][c] = null;
+      }
+      applyGravity();
+    }
+
     function applyEndgameSkill(champ, last) {
       const lastInfo = LAST_PLACE_LINES[last.id];
       if (lastInfo.skill === "snape_venom") {
-        // 石內卜隱藏技能：其他學院各扣 20 分，蛇院（id=1）加 45 分
         HOUSES.forEach(h => {
-          if (h.id === 1) {
-            h.score += 45;
-          } else {
-            h.score -= 20;
-          }
+          if (h.id === 1) h.score += 45;
+          else h.score -= 20;
         });
       }
     }
 
-    function triggerGameOver() {
+    function triggerGameOver(reason = "分院大廳滿員！") {
       gameOver = true;
       paused = true;
       pauseMusic();
-      playTone(220, 0.35, "sawtooth", 0.08);
+      launchConfetti();
+      playTone(587.33, 0.16, "triangle", 0.09);
+      setTimeout(() => playTone(880, 0.28, "triangle", 0.09), 150);
 
-      // 先依結算前分數找出第一名與最後一名，觸發結算感言與技能
       let sorted = [...HOUSES].sort((a, b) => b.score - a.score);
       const champ = sorted[0];
       const last = sorted[sorted.length - 1];
       applyEndgameSkill(champ, last);
 
-      // 技能發動後重新排序最終名次
       sorted = [...HOUSES].sort((a, b) => b.score - a.score);
       const champLine = CHAMPION_LINES[champ.id];
       const lastLine = LAST_PLACE_LINES[last.id];
 
-      overlayTitle.textContent = `🏆 本屆冠軍：${champ.emoji} ${champ.name}`;
-      overlayDesc.textContent = `共完成 ${studentCount} 位新生分院，結算感言與四學院最終排名如下：`;
+      overlayTitle.textContent = `🎉 結算揭曉（${reason}）`;
+      overlayDesc.textContent = `成功分院 ${sortedCount} 人 ｜ 贏家與輸家感言及最終學院排名：`;
 
       endgameSpeeches.innerHTML = `
-        <div class="speech-card" style="border-color:${champ.color};">
-          <div style="color:${champ.color};font-weight:800;">🥇 第一名感言｜${champLine.speaker}（${champ.emoji} ${champ.name}）</div>
-          <div style="margin-top:3px;">${champLine.line}</div>
+        <div class="speech-card winner-card" style="border-color:${champ.color};">
+          <div class="reaction-box" style="border-color:${champ.color};">
+            ${buildReactionMediaHtml(champLine)}
+          </div>
+          <div style="flex:1;">
+            <div style="color:${champ.color};font-weight:800;">🥇 贏家感言｜${champLine.speaker}（${champ.emoji}${champ.name}）</div>
+            <div style="margin-top:2px;">${champLine.line}</div>
+          </div>
         </div>
-        <div class="speech-card" style="border-color:${last.color};">
-          <div style="color:${last.color};font-weight:800;">📉 最後一名感言｜${lastLine.speaker}（${last.emoji} ${last.name}）</div>
-          <div style="margin-top:3px;">${lastLine.line}</div>
+        <div class="speech-card loser-card" style="border-color:${last.color};">
+          <div class="reaction-box" style="border-color:${last.color};">
+            ${buildReactionMediaHtml(lastLine)}
+          </div>
+          <div style="flex:1;">
+            <div style="color:${last.color};font-weight:800;">📉 輸家感言｜${lastLine.speaker}（${last.emoji}${last.name}）</div>
+            <div style="margin-top:2px;">${lastLine.line}</div>
+          </div>
         </div>
       `;
 
@@ -665,20 +976,14 @@
         <div class="rank-row" style="border-left:3px solid ${h.color};">
           <div class="rank-left">
             <span class="rank-pos">${medals[idx]}</span>
-            <span style="color:${h.color};">[${h.code}] ${h.emoji} ${h.name}</span>
+            <span style="color:${h.color};">[${h.code}] ${h.emoji}${h.name}</span>
           </div>
           <span class="rank-score" style="color:${h.color};">${h.score} 分</span>
         </div>
       `).join("");
 
-      document.getElementById("startBtn").textContent = "再戰一屆學院盃";
+      document.getElementById("startBtn").textContent = "再挑戰一次";
       overlay.classList.remove("hidden");
-    }
-
-    function getDropInterval() {
-      const level = Math.floor(studentCount / 6) + 1;
-      document.getElementById("levelLabel").textContent = `速度 Lv.${level}`;
-      return Math.max(250, 1020 - (level - 1) * 70);
     }
 
     function getNeighbors(targetC, targetR, k) {
@@ -695,50 +1000,31 @@
       return candidates.slice(0, k);
     }
 
-    // 判斷投票結果：若單獨跟異常值在一起（或異常值主導），會被帶往屬性相反的學院
     function evaluatePrediction(neighbors, trait) {
       const votes = [0, 0, 0, 0];
       let outlierCount = 0;
-
       for (const n of neighbors) {
-        if (n.cell.outlier) {
-          outlierCount++;
-        } else {
-          votes[n.cell.house] += 1;
-        }
+        if (n.cell.outlier) outlierCount++;
+        else votes[n.cell.house] += 1;
       }
 
       const normalVotes = neighbors.length - outlierCount;
-      // 新生單獨跟異常值在一起（沒有一般學長姐投票，或異常值多於一般鄰居）
       const pulledByOutlier = neighbors.length > 0 && outlierCount > 0 && outlierCount >= normalVotes;
 
       if (pulledByOutlier) {
-        const oppId = HOUSES[trait.targetHouse].opposite;
-        return {
-          houseId: oppId,
-          votes,
-          outlierCount,
-          pulledByOutlier: true
-        };
+        return { houseId: HOUSES[trait.targetHouse].opposite, votes, outlierCount, pulledByOutlier: true };
       }
 
       let bestId = 0;
       for (let i = 1; i < 4; i++) {
         if (votes[i] > votes[bestId]) bestId = i;
       }
-      return {
-        houseId: bestId,
-        votes,
-        outlierCount,
-        pulledByOutlier: false
-      };
+      return { houseId: bestId, votes, outlierCount, pulledByOutlier: false };
     }
 
     function findLandingRow(col, startRow) {
       let r = Math.floor(startRow);
-      while (r + 1 < ROWS && grid[r + 1][col] === null) {
-        r++;
-      }
+      while (r + 1 < ROWS && grid[r + 1][col] === null) r++;
       return Math.max(0, r);
     }
 
@@ -752,7 +1038,7 @@
 
       const landR = findLandingRow(active.col, active.yRow);
       if (grid[landR][active.col] !== null) {
-        triggerGameOver();
+        triggerOccupancyOverload();
         return;
       }
 
@@ -763,16 +1049,27 @@
       const trait = active.trait;
 
       grid[landR][active.col] = { house: houseId, outlier: false };
-      studentCount++;
+      sortedCount++;
 
       const fx = active.col * CELL + CELL / 2;
       const fy = landR * CELL + CELL / 2;
 
+      const isWrong = (evalRes.pulledByOutlier) || (trait.type === "debuff" && trait.targetHouse === houseId);
+      if (isWrong) {
+        consecutiveCorrect = 0;
+        takeDamage(1, evalRes.pulledByOutlier ? "受異常值干擾分錯！" : "負面特質踩雷！");
+        consumeMana(8);
+      } else {
+        consecutiveCorrect++;
+        if (consecutiveCorrect >= 5) {
+          consecutiveCorrect = 0;
+          mp = Math.min(100, mp + 15);
+          addFloatingText(fx, fy - 25, "✨ 連續對 5 次！魔力 +15", "#00f5d4");
+        }
+      }
+
       if (evalRes.pulledByOutlier) {
-        // 被異常值帶往相反陣營，造成扣分
         house.score -= 20;
-        playTone(190, 0.22, "sawtooth", 0.08);
-        addFloatingText(fx, fy - 12, `👾 異常值帶偏！${house.name} -20`, "#ff595e");
       } else if (trait.type === "buff" && trait.targetHouse === houseId) {
         house.score += 30;
         playTone(660, 0.14, "triangle", 0.08);
@@ -787,29 +1084,15 @@
         addFloatingText(fx, fy - 12, `[${house.code}] +10`, house.color);
       }
 
-      // 防止同一行連續投擲超過 2 次
-      if (active.col === lastPlacedCol) {
-        sameColStreak++;
-      } else {
-        lastPlacedCol = active.col;
-        sameColStreak = 1;
-      }
-      if (sameColStreak >= 2) {
-        lockedCol = active.col;
-        sameColStreak = 0;
-        lastPlacedCol = -1;
-      } else {
-        lockedCol = -1;
-      }
+      if (active.col === lastPlacedCol) sameColStreak++;
+      else { lastPlacedCol = active.col; sameColStreak = 1; }
+      if (sameColStreak >= 2) { lockedCol = active.col; sameColStreak = 0; lastPlacedCol = -1; }
+      else { lockedCol = -1; }
 
       checkMatches();
-
-      // 每 3 個新生加一堆老生，別讓遊戲太空
-      if (studentCount % 3 === 0) {
-        spawnSeniorWave(5);
-        addFloatingText(canvas.width / 2, 70, "🎓 新生滿3人：老生增援報到！", "#f5c451");
+      if (sortedCount % 4 === 0) {
+        spawnSeniorWave(4);
       }
-
       updateHUD();
       spawnNewStudent();
     }
@@ -829,7 +1112,7 @@
           while (queue.length > 0) {
             const [cr, cc] = queue.shift();
             group.push([cr, cc]);
-            const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+            const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
             for (const [dr, dc] of dirs) {
               const nr = cr + dr, nc = cc + dc;
               if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS && !visited[nr][nc] && grid[nr][nc]?.house === targetHouse) {
@@ -839,9 +1122,7 @@
             }
           }
 
-          if (group.length >= 4) {
-            toClear.push({ houseId: targetHouse, cells: group });
-          }
+          if (group.length >= 4) toClear.push({ houseId: targetHouse, cells: group });
         }
       }
 
@@ -851,6 +1132,7 @@
           const h = HOUSES[match.houseId];
           const bonus = match.cells.length * 20;
           h.score += bonus;
+          mp = Math.min(100, mp + 10);
 
           const [firstR, firstC] = match.cells[0];
           addFloatingText(firstC * CELL + 30, firstR * CELL, `${h.name} 4連消！+${bonus}`, h.color);
@@ -886,15 +1168,84 @@
       }
     }
 
+    // 道具使用函數
+    function usePotion() {
+      if (items.potion <= 0 || gameOver || paused) return;
+      items.potion--;
+      mp = Math.min(100, mp + 20);
+      playTone(520, 0.2, "sine", 0.08);
+      addFloatingText(canvas.width / 2, 120, "🧪 喝下魔力藥水！魔力 +20", "#00f5d4");
+      updateHUD();
+    }
+
+    function useCharm() {
+      if (items.charm <= 0 || gameOver || paused) return;
+      items.charm--;
+      let cleared = 0;
+      for (let r = ROWS - 1; r >= 0; r--) {
+        for (let c = 0; c < COLS; c++) {
+          if (grid[r][c] && (grid[r][c].outlier || cleared < 4)) {
+            grid[r][c] = null;
+            cleared++;
+          }
+        }
+      }
+      applyGravity();
+      playTone(700, 0.25, "triangle", 0.09);
+      addFloatingText(canvas.width / 2, 120, "🧹 發動清除咒！掃除障礙物", "#ffd166");
+      updateHUD();
+    }
+
+    function useTimeStop() {
+      if (items.timeStop <= 0 || gameOver || paused) return;
+      items.timeStop--;
+      timeStopTimer = 5;
+      playTone(350, 0.3, "square", 0.07);
+      addFloatingText(canvas.width / 2, 120, "⏱️ 時間暫停！凍結 5 秒", "#4ea8de");
+      updateHUD();
+    }
+
     function updateHUD() {
-      document.getElementById("turnLabel").textContent = `新生 ${studentCount}｜每3人補老生`;
+      let hearts = "";
+      for (let i = 0; i < 3; i++) hearts += (i < hp) ? "❤️" : "🖤";
+      document.getElementById("hpDisplay").textContent = hearts;
+      document.getElementById("mpNum").textContent = Math.round(mp);
+      document.getElementById("mpBarFill").style.width = mp + "%";
+
+      const config = getDifficultyConfig();
+      document.getElementById("stageBadge").textContent = `${config.stageName} (${sortedCount}人)`;
+      document.getElementById("turnLabel").textContent = `成功分院 ${sortedCount} 人`;
+      document.getElementById("timerDisplay").textContent = `倒數: ${studentTimeLeft.toFixed(1)}s`;
+
+      let occupied = 0;
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) if (grid[r][c] !== null) occupied++;
+      }
+      const rate = occupied / (ROWS * COLS);
+      const alertBanner = document.getElementById("alertBanner");
+      if (rate >= 0.85) {
+        alertBanner.className = "alert-banner alert-red";
+        alertBanner.textContent = `🚨 警告：棋盤極度擁擠 (${Math.round(rate * 100)}%)！`;
+      } else if (rate >= 0.70) {
+        alertBanner.className = "alert-banner alert-yellow";
+        alertBanner.textContent = `⚠️ 注意：容量已達 ${Math.round(rate * 100)}%`;
+      } else {
+        alertBanner.className = "alert-banner";
+        alertBanner.textContent = "";
+      }
+
+      document.getElementById("btnPotion").textContent = `🧪 魔力藥水 (${items.potion})`;
+      document.getElementById("btnPotion").disabled = (items.potion <= 0);
+      document.getElementById("btnCharm").textContent = `🧹 清除咒 (${items.charm})`;
+      document.getElementById("btnCharm").disabled = (items.charm <= 0);
+      document.getElementById("btnTimeStop").textContent = `⏱️ 時間暫停 (${items.timeStop})`;
+      document.getElementById("btnTimeStop").disabled = (items.timeStop <= 0);
 
       if (active) {
         const targetHouse = HOUSES[active.trait.targetHouse];
         const badge = document.getElementById("traitBadge");
         const desc = document.getElementById("traitDesc");
 
-        // 正反向皆使用針對學院的同色系
         badge.textContent = active.trait.label;
         badge.style.color = targetHouse.color;
         badge.style.borderColor = targetHouse.color;
@@ -905,11 +1256,11 @@
         const h = HOUSES[res.houseId];
 
         const predLabel = document.getElementById("predLabel");
-        predLabel.textContent = `預測：[${h.code}] ${h.emoji} ${h.name}`;
+        predLabel.textContent = `預測：[${h.code}]${h.emoji} ${h.name}`;
         predLabel.style.color = h.color;
 
         const voteText = HOUSES.map(hs => `[${hs.code}]:${res.votes[hs.id]}`).join(" ");
-        const extra = res.pulledByOutlier ? ` ｜ 👾異常值(${res.outlierCount})帶偏！` : "";
+        const extra = res.pulledByOutlier ? ` ｜ 👾異常值帶偏！` : "";
         document.getElementById("voteBreakdown").textContent = `投票（K=${kValue}）：${voteText}${extra}`;
       }
 
@@ -919,7 +1270,7 @@
         <div class="rank-row" style="border-left:3px solid ${h.color};">
           <div class="rank-left">
             <span class="rank-pos">${posLabels[idx]}</span>
-            <span>[${h.code}] ${h.emoji} ${h.name}</span>
+            <span>[${h.code}] ${h.emoji}${h.name}</span>
           </div>
           <span class="rank-score" style="color:${h.color};">${h.score} 分</span>
         </div>
@@ -932,16 +1283,10 @@
       ctx.strokeStyle = "rgba(255,255,255,0.05)";
       ctx.lineWidth = 1;
       for (let r = 0; r <= ROWS; r++) {
-        ctx.beginPath();
-        ctx.moveTo(0, r * CELL);
-        ctx.lineTo(canvas.width, r * CELL);
-        ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, r * CELL); ctx.lineTo(canvas.width, r * CELL); ctx.stroke();
       }
       for (let c = 0; c <= COLS; c++) {
-        ctx.beginPath();
-        ctx.moveTo(c * CELL, 0);
-        ctx.lineTo(c * CELL, canvas.height);
-        ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(c * CELL, 0); ctx.lineTo(c * CELL, canvas.height); ctx.stroke();
       }
 
       if (lockedCol !== -1) {
@@ -958,21 +1303,15 @@
           const cell = grid[r][c];
           if (!cell) continue;
           const h = HOUSES[cell.house];
-          const x = c * CELL + 6;
-          const y = r * CELL + 6;
-          const w = CELL - 12;
+          const x = c * CELL + 6, y = r * CELL + 6, w = CELL - 12;
 
           ctx.fillStyle = cell.outlier ? "rgba(155, 93, 229, 0.25)" : h.color + "33";
           ctx.strokeStyle = cell.outlier ? "#f15bb5" : h.color;
           ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.roundRect(x, y, w, w, 12);
-          ctx.fill();
-          ctx.stroke();
+          ctx.beginPath(); ctx.roundRect(x, y, w, w, 12); ctx.fill(); ctx.stroke();
 
           ctx.font = "23px sans-serif";
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
+          ctx.textAlign = "center"; ctx.textBaseline = "middle";
           ctx.fillText(cell.outlier ? "👾" : h.emoji, c * CELL + CELL / 2, r * CELL + CELL / 2 + 1);
         }
       }
@@ -987,64 +1326,45 @@
         const targetHouse = HOUSES[active.trait.targetHouse];
 
         ctx.strokeStyle = predHouse.color + "99";
-        ctx.setLineDash([4, 4]);
+        ctx.setLineDash([2]);
         ctx.strokeRect(active.col * CELL + 8, landR * CELL + 8, CELL - 16, CELL - 16);
         ctx.setLineDash([]);
 
         for (const n of neighbors) {
-          const nx = n.c * CELL + CELL / 2;
-          const ny = n.r * CELL + CELL / 2;
+          const nx = n.c * CELL + CELL / 2, ny = n.r * CELL + CELL / 2;
           ctx.strokeStyle = n.cell.outlier ? "rgba(241, 91, 181, 0.7)" : "rgba(245, 196, 81, 0.55)";
           ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.moveTo(cx, cy);
-          ctx.lineTo(nx, ny);
-          ctx.stroke();
-
+          ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(nx, ny); ctx.stroke();
           ctx.strokeStyle = n.cell.outlier ? "#f15bb5" : "#f5c451";
-          ctx.beginPath();
-          ctx.arc(nx, ny, 24, 0, Math.PI * 2);
-          ctx.stroke();
+          ctx.beginPath(); ctx.arc(nx, ny, 24, 0, Math.PI * 2); ctx.stroke();
         }
 
         ctx.fillStyle = "#1b223c";
         ctx.strokeStyle = targetHouse.color;
         ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.roundRect(active.col * CELL + 5, active.yRow * CELL + 5, CELL - 10, CELL - 10, 12);
-        ctx.fill();
-        ctx.stroke();
+        ctx.beginPath(); ctx.roundRect(active.col * CELL + 5, active.yRow * CELL + 5, CELL - 10, CELL - 10, 12);
+        ctx.fill(); ctx.stroke();
 
-        ctx.font = "20px sans-serif";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
+        ctx.font = "20px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
         ctx.fillText("🎩", cx, cy - 5);
-
-        ctx.font = "bold 10px sans-serif";
-        ctx.fillStyle = targetHouse.color;
+        ctx.font = "bold 10px sans-serif"; ctx.fillStyle = targetHouse.color;
         ctx.fillText(active.trait.label, cx, cy + 16);
       }
 
       particles = particles.filter(p => p.life > 0);
       for (const p of particles) {
-        p.x += p.vx;
-        p.y += p.vy;
-        p.life--;
+        p.x += p.vx; p.y += p.vy; p.life--;
         ctx.globalAlpha = Math.max(0, p.life / 28);
         ctx.fillStyle = p.color;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, Math.PI * 2); ctx.fill();
       }
       ctx.globalAlpha = 1;
 
       floatingTexts = floatingTexts.filter(ft => ft.life > 0);
       for (const ft of floatingTexts) {
-        ft.y -= 0.75;
-        ft.life--;
+        ft.y -= 0.75; ft.life--;
         ctx.globalAlpha = Math.min(1, ft.life / 18);
-        ctx.font = "bold 13px sans-serif";
-        ctx.textAlign = "center";
+        ctx.font = "bold 13px sans-serif"; ctx.textAlign = "center";
         ctx.fillStyle = ft.color;
         ctx.fillText(ft.text, ft.x, ft.y);
       }
@@ -1053,21 +1373,38 @@
 
     function loop(timestamp) {
       if (!lastTime) lastTime = timestamp;
-      const dt = timestamp - lastTime;
+      const dt = (timestamp - lastTime) / 1000;
       lastTime = timestamp;
 
       if (!paused && !gameOver && active) {
-        dropTimer += dt;
-        const interval = getDropInterval();
-        if (dropTimer >= interval) {
-          dropTimer = 0;
-          const nextR = Math.floor(active.yRow) + 1;
-          if (nextR < ROWS && grid[nextR][active.col] === null) {
-            active.yRow = nextR;
-          } else {
-            lockStudent();
+        const config = getDifficultyConfig();
+
+        if (timeStopTimer > 0) {
+          timeStopTimer -= dt;
+        } else {
+          mpDrainTimer += dt;
+          if (mpDrainTimer >= 1) {
+            mpDrainTimer = 0;
+            consumeMana(config.mpDrainRate);
           }
-          updateHUD();
+
+          studentTimeLeft -= dt;
+          if (studentTimeLeft <= 0) {
+            takeDamage(1, "新生等太久逾時！");
+            spawnNewStudent();
+          }
+
+          dropTimer += dt * 1000;
+          if (dropTimer >= config.dropInterval) {
+            dropTimer = 0;
+            const nextR = Math.floor(active.yRow) + 1;
+            if (nextR < ROWS && grid[nextR][active.col] === null) {
+              active.yRow = nextR;
+            } else {
+              lockStudent();
+            }
+            updateHUD();
+          }
         }
       }
 
@@ -1087,46 +1424,42 @@
       if (gameOver) return;
       paused = !paused;
       document.getElementById("pauseBtn").textContent = paused ? "▶ 繼續 (P)" : "⏸ 暫停 (P)";
-      if (paused && studentCount > 0) {
+      if (paused) {
         overlayTitle.textContent = "⏸ 遊戲已暫停";
-        overlayDesc.textContent = "按「繼續 (P)」或點擊下方按鈕回到分院大典。";
-        endgameSpeeches.innerHTML = "";
-        finalRanking.innerHTML = "";
+        overlayDesc.textContent = "按「繼續 (P)」或點擊下方按鈕回到遊戲。";
+        endgameSpeeches.innerHTML = ""; finalRanking.innerHTML = "";
         document.getElementById("startBtn").textContent = "繼續遊戲";
         overlay.classList.remove("hidden");
-      } else if (!paused && studentCount > 0) {
+        pauseMusic();
+      } else {
         overlay.classList.add("hidden");
         if (isPlayingBgm) playMusic();
       }
-      if (paused) pauseMusic();
     }
 
     function startGame() {
+      stopConfetti();
       ensureAudioCtx();
-      if (paused && studentCount > 0 && !gameOver && document.getElementById("startBtn").textContent === "繼續遊戲") {
+      if (paused && overlay.classList.contains("hidden") === false && document.getElementById("startBtn").textContent === "繼續遊戲") {
         paused = false;
-        lastTime = 0;
-        dropTimer = 0;
-        document.getElementById("pauseBtn").textContent = "⏸ 暫停 (P)";
         overlay.classList.add("hidden");
         if (isPlayingBgm) playMusic();
         return;
       }
 
       HOUSES.forEach(h => (h.score = 0));
-      studentCount = 0;
-      gameOver = false;
-      paused = false;
-      lastTime = 0;
-      dropTimer = 0;
-      particles = [];
-      floatingTexts = [];
-      lastPlacedCol = -1;
-      sameColStreak = 0;
-      lockedCol = -1;
-      endgameSpeeches.innerHTML = "";
-      finalRanking.innerHTML = "";
+      hp = 3; mp = 100; sortedCount = 0; consecutiveCorrect = 0;
+      featherUsed = false; timeStopTimer = 0;
+      items = { potion: 1, charm: 1, timeStop: 1 };
+      document.getElementById("featherStatus").textContent = "🪶 鳳凰羽毛：未觸發";
+
+      gameOver = false; paused = false;
+      dropTimer = 0; mpDrainTimer = 0;
+      particles = []; floatingTexts = [];
+      lastPlacedCol = -1; sameColStreak = 0; lockedCol = -1;
+      endgameSpeeches.innerHTML = ""; finalRanking.innerHTML = "";
       document.getElementById("pauseBtn").textContent = "⏸ 暫停 (P)";
+
       initGrid();
       spawnNewStudent();
       overlay.classList.add("hidden");
@@ -1139,6 +1472,10 @@
     document.getElementById("startBtn").addEventListener("click", startGame);
     document.getElementById("restartBtn").addEventListener("click", startGame);
     document.getElementById("pauseBtn").addEventListener("click", togglePause);
+
+    document.getElementById("btnPotion").addEventListener("click", usePotion);
+    document.getElementById("btnCharm").addEventListener("click", useCharm);
+    document.getElementById("btnTimeStop").addEventListener("click", useTimeStop);
 
     function moveHorizontal(dir) {
       let nc = active.col + dir;
@@ -1153,23 +1490,20 @@
     }
 
     window.addEventListener("keydown", e => {
-      if (e.key === "p" || e.key === "P") {
-        togglePause();
-        return;
-      }
+      if (e.key === "p" || e.key === "P") { togglePause(); return; }
+      if (e.key === "7") usePotion();
+      if (e.key === "8") useCharm();
+      if (e.key === "9") useTimeStop();
+
       if (e.key === "1") setK(1);
       if (e.key === "3") setK(3);
       if (e.key === "5") setK(5);
       if (paused || gameOver || !active) return;
 
       if (["ArrowLeft", "ArrowRight", "ArrowDown", " "].includes(e.key) || e.code === "Space") e.preventDefault();
-      if (e.key === "ArrowLeft") {
-        moveHorizontal(-1);
-      } else if (e.key === "ArrowRight") {
-        moveHorizontal(1);
-      } else if (e.key === "ArrowDown" || e.code === "Space") {
-        lockStudent();
-      }
+      if (e.key === "ArrowLeft") moveHorizontal(-1);
+      else if (e.key === "ArrowRight") moveHorizontal(1);
+      else if (e.key === "ArrowDown" || e.code === "Space") lockStudent();
     });
 
     initMusicUI();
@@ -1177,10 +1511,5 @@
     updateHUD();
     requestAnimationFrame(loop);
   </script>
-<div id="youtubePlayer"
-     style="position:absolute;width:1px;height:1px;overflow:hidden;">
-</div>
-
-<script src="https://www.youtube.com/iframe_api"></script>
 </body>
 </html>
